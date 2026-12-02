@@ -1,3 +1,7 @@
+---
+sidebar_position: 1
+---
+
 # Ladybug (Integration/Debug Testing)
 
 ## Purpose and Architecture

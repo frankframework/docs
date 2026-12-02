@@ -1,0 +1,10 @@
+{
+  "label": "Larva",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "slug": "/manual/testing/larva",
+    "title": "Larva",
+    "description": "Creating Frank!Framework Larva properties files."
+  }
+}
