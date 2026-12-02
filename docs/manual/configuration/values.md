@@ -1,12 +1,13 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 ---
 
 # Messages and Values
 
 ## Messages in Pipelines
 
-A message flows through a pipeline from pipe to pipe. Each pipe receives an input message, processes it, and produces an output message. The Frank!Framework stores the incoming pipeline message in the session key `originalMessage` automatically.
+A message flows through a pipeline from pipe to pipe. Each pipe receives an input message, processes it, and produces an output message. The Frank!Framework
+stores the incoming pipeline message in the session key `originalMessage` automatically.
 
 ## Session Keys
 
@@ -90,7 +91,8 @@ Only the `<Param>` element can obtain context key values. The parameter must the
 
 ## ReplacerPipe Pattern Substitution
 
-[`ReplacerPipe`](https://reference.frankframework.org/#/Components/Pipes/ReplacerPipe) substitutes both property references (`${...}`) and parameter references (`?{...}`) in its input. When the `find` attribute is omitted, no text replacement occurs — only property and parameter substitution.
+[`ReplacerPipe`](https://reference.frankframework.org/#/Components/Pipes/ReplacerPipe) substitutes both property references (`${...}`) and parameter references
+(`?{...}`) in its input. When the `find` attribute is omitted, no text replacement occurs — only property and parameter substitution.
 
 ```xml
 <ReplacerPipe name="replace" getInputFromFixedValue="Property value ${my.property} and parameter value ?{my.param}">
@@ -102,18 +104,19 @@ Output: `Property value My property value and parameter value My parameter value
 
 ## EchoPipe Property Substitution
 
-[`EchoPipe`](https://reference.frankframework.org/#/Components/Pipes/EchoPipe) substitutes **properties only** (`${...}`). It does not substitute parameters (`?{...}`).
+[`EchoPipe`](https://reference.frankframework.org/#/Components/Pipes/EchoPipe) substitutes **properties only** (`${...}`). It does not substitute parameters
+(`?{...}`).
 
 ## Complete Example
 
 ```xml
 <Configuration
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:noNamespaceSchemaLocation="../FrankConfig.xsd"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="../FrankConfig.xsd"
 >
     <Adapter name="values">
         <Receiver>
-            <ApiListener name="values" method="POST" uriPattern="values" allowAllParams="true" />
+            <ApiListener name="values" method="POST" uriPattern="values" allowAllParams="true"/>
         </Receiver>
         <Pipeline>
             <PutInSessionPipe name="save" sessionKey="saved"/>

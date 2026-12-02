@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 ---
 
 # Handling Large Messages
@@ -26,15 +26,16 @@ Disk-stored messages are written to `${java.io.tmpdir}/${instance.name}/temp-mes
 
 ## Memory vs Disk Storage
 
-The framework writes messages to disk only when necessary — specifically when a message may be read multiple times and does not already reference disk storage. This improves memory management for large messages at the cost of additional disk I/O.
+The framework writes messages to disk only when necessary — specifically when a message may be read multiple times and does not already reference disk storage.
+This improves memory management for large messages at the cost of additional disk I/O.
 
 ## XSLT Streaming
 
 The Frank!Framework streams messages through pipelines by default, holding only currently-processed bytes in memory.
 
-| XSLT Version | Processor | Streaming Support |
-|---|---|---|
-| 1.0 (`xsltVersion=1`) | Xalan | ✅ Full streaming |
+| XSLT Version          | Processor    | Streaming Support                  |
+|-----------------------|--------------|------------------------------------|
+| 1.0 (`xsltVersion=1`) | Xalan        | ✅ Full streaming                  |
 | 2.0 (`xsltVersion=2`) | Saxon (free) | ❌ Entire message loaded in memory |
 | 3.0 (`xsltVersion=3`) | Saxon (free) | ❌ Entire message loaded in memory |
 
@@ -44,7 +45,8 @@ This limitation applies equally to XPath expressions, which use XSLT processing 
 
 ## ForEachChildElementPipe Streaming
 
-[`ForEachChildElementPipe`](https://reference.frankframework.org/#/Components/Pipes/ForEachChildElementPipe) defaults to Xalan (`xsltVersion=1`) rather than Saxon. This exception exists because `ForEachChildElementPipe` is designed to iterate over large messages and requires streaming support.
+[`ForEachChildElementPipe`](https://reference.frankframework.org/#/Components/Pipes/ForEachChildElementPipe) defaults to Xalan (`xsltVersion=1`) rather than
+Saxon. This exception exists because `ForEachChildElementPipe` is designed to iterate over large messages and requires streaming support.
 
 Most other pipes and senders default to Saxon (XSLT 2.0+).
 
