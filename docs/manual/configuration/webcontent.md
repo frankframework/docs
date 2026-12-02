@@ -1,10 +1,11 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 # Webcontent (Frontend Serving)
 
-The Frank!Framework can serve static web content (HTML, CSS, JavaScript) directly from a configuration. This allows building custom frontends that interact with Frank adapters via API calls.
+The Frank!Framework can serve static web content (HTML, CSS, JavaScript) directly from a configuration. This allows building custom frontends that interact with
+Frank adapters via API calls.
 
 ## Directory Convention
 
@@ -29,11 +30,11 @@ https://<host>/webcontent/<configuration-name>/<path>
 
 For example, if the configuration is named `MyConfig`:
 
-| File path | Served at URL |
-|-----------|---------------|
-| `webcontent/index.html` | `/webcontent/MyConfig/index.html` |
+| File path                  | Served at URL                        |
+|----------------------------|--------------------------------------|
+| `webcontent/index.html`    | `/webcontent/MyConfig/index.html`    |
 | `webcontent/css/style.css` | `/webcontent/MyConfig/css/style.css` |
-| `webcontent/js/app.js` | `/webcontent/MyConfig/js/app.js` |
+| `webcontent/js/app.js`     | `/webcontent/MyConfig/js/app.js`     |
 
 ## Welcome File
 
@@ -51,7 +52,7 @@ For multi-file frontends with relative paths (CSS, JavaScript, images), set the 
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
 ```
@@ -87,7 +88,8 @@ This ensures:
 
 ## ClassLoader Compatibility
 
-Webcontent serving works regardless of the `classLoaderType` configured for the configuration. Whether the configuration is loaded from the filesystem, the database, or a classpath JAR, the `webcontent/` directory is served to the browser.
+Webcontent serving works regardless of the `classLoaderType` configured for the configuration. Whether the configuration is loaded from the filesystem, the
+database, or a classpath JAR, the `webcontent/` directory is served to the browser.
 
 ## Security
 
@@ -107,11 +109,11 @@ A typical pattern is to expose adapter endpoints via `<ApiListener>` and call th
 // Example: calling a Frank adapter from webcontent
 fetch('/api/my-endpoint', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key: 'value' })
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({key: 'value'})
 })
-.then(response => response.json())
-.then(data => console.log(data));
+    .then(response => response.json())
+    .then(data => console.log(data));
 ```
 
 The API endpoint and webcontent are served from the same origin, so no CORS configuration is needed.

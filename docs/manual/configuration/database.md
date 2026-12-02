@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # Database Configuration
@@ -12,11 +12,13 @@ Senders and listeners that access a database use the `datasourceName` attribute 
 datasourceName="jdbc/${instance.name.lc}"
 ```
 
-The property `instance.name.lc` is automatically derived from `instance.name` by converting to lowercase. If `instance.name` is `MyApp`, then `instance.name.lc` is `myapp`, and the datasource resolves to `jdbc/myapp`.
+The property `instance.name.lc` is automatically derived from `instance.name` by converting to lowercase. If `instance.name` is `MyApp`, then `instance.name.lc`
+is `myapp`, and the datasource resolves to `jdbc/myapp`.
 
 ## Configuring Databases via `resources.yml`
 
-Database connections are defined in `resources.yml`. When using the standard Frank!Framework Docker image, the expected path is `/opt/frank/resources/resources.yml`.
+Database connections are defined in `resources.yml`. When using the standard Frank!Framework Docker image, the expected path is
+`/opt/frank/resources/resources.yml`.
 
 ```yaml
 jdbc:
@@ -31,11 +33,11 @@ jdbc:
 
 ### Required Fields
 
-| Field | Description |
-|-------|-------------|
-| `name` | The part after `jdbc/` in the datasource name. For `jdbc/myapp`, use `myapp`. |
+| Field  | Description                                                                                          |
+|--------|------------------------------------------------------------------------------------------------------|
+| `name` | The part after `jdbc/` in the datasource name. For `jdbc/myapp`, use `myapp`.                        |
 | `type` | Java class of the datasource or driver (see [Driver Configuration](#database-driver-configuration)). |
-| `url` | JDBC connection URL (see [URL Formats](#url-formats)). |
+| `url`  | JDBC connection URL (see [URL Formats](#url-formats)).                                               |
 
 ### Authentication
 
@@ -49,7 +51,8 @@ jdbc:
     authalias: "${db.authalias}"
 ```
 
-Environment properties and application properties can be referenced in `resources.yml` using `${property.name}` syntax, with defaults via `${property.name:-default}`.
+Environment properties and application properties can be referenced in `resources.yml` using `${property.name}` syntax, with defaults via
+`${property.name:-default}`.
 
 ### The `properties` Field
 
@@ -110,11 +113,13 @@ Database initialization requires:
 jdbc.migrator.active=true
 ```
 
-When set as an environment property or classpath property, the Frank!Framework creates both system tables (error store, etc.) and application tables. When set only within a configuration, only application tables defined in that configuration's `DatabaseChangelog.xml` are created — system tables are not.
+When set as an environment property or classpath property, the Frank!Framework creates both system tables (error store, etc.) and application tables. When set
+only within a configuration, only application tables defined in that configuration's `DatabaseChangelog.xml` are created — system tables are not.
 
 ### `DatabaseChangelog.xml`
 
-Include a `DatabaseChangelog.xml` in your Frank configuration to define tables and initial data. Change sets can be written in SQL or database-agnostic XML. See [Liquibase documentation](https://www.liquibase.org/) for syntax.
+Include a `DatabaseChangelog.xml` in your Frank configuration to define tables and initial data. Change sets can be written in SQL or database-agnostic XML.
+See [Liquibase documentation](https://www.liquibase.org/) for syntax.
 
 Change sets are wrapped in `<changeSet>` elements:
 
@@ -128,7 +133,8 @@ Change sets are wrapped in `<changeSet>` elements:
 
 ### Multi-Instance Behavior
 
-Liquibase tracks which change sets have been applied in database tables. When multiple Frank!Framework instances share a database, each instance only applies change sets not yet processed. **Never modify existing change sets** — always append new ones.
+Liquibase tracks which change sets have been applied in database tables. When multiple Frank!Framework instances share a database, each instance only applies
+change sets not yet processed. **Never modify existing change sets** — always append new ones.
 
 ### Target Database
 
@@ -147,7 +153,8 @@ Database vendor libraries must be placed in `/opt/frank/drivers`. This can be do
 The `type` field in `resources.yml` specifies a Java class. Two categories exist:
 
 - **DataSource** (recommended): Configures a connection directly with full control over settings.
-- **Driver** (discouraged): A wrapper that attempts to initialize a DataSource with potentially biased defaults. Drivers do not provide additional functionality and typically wrap a non-XA DataSource.
+- **Driver** (discouraged): A wrapper that attempts to initialize a DataSource with potentially biased defaults. Drivers do not provide additional functionality
+  and typically wrap a non-XA DataSource.
 
 Always prefer configuring a DataSource directly.
 
@@ -159,52 +166,52 @@ These classes are only examples and may differ depending on driver vendor and ve
 
 :::
 
-| Brand | Non-XA DataSource | XA DataSource |
-|-------|-------------------|---------------|
-| PostgreSQL | `org.postgresql.ds.PGSimpleDataSource` | `org.postgresql.xa.PGXADataSource` |
-| MariaDB | `org.mariadb.jdbc.MariaDbDataSource` | `org.mariadb.jdbc.MariaDbDataSource` |
-| MySQL | `com.mysql.cj.jdbc.MysqlDataSource` | `com.mysql.cj.jdbc.MysqlXADataSource` |
-| MS SQL | `com.microsoft.sqlserver.jdbc.SQLServerDataSource` | `com.microsoft.sqlserver.jdbc.SQLServerXADataSource` |
-| Oracle | `oracle.jdbc.pool.OracleDataSource` | `oracle.jdbc.xa.client.OracleXADataSource` |
-| H2 | `org.h2.jdbcx.JdbcDataSource` | `org.h2.jdbcx.JdbcDataSource` |
+| Brand      | Non-XA DataSource                                  | XA DataSource                                        |
+|------------|----------------------------------------------------|------------------------------------------------------|
+| PostgreSQL | `org.postgresql.ds.PGSimpleDataSource`             | `org.postgresql.xa.PGXADataSource`                   |
+| MariaDB    | `org.mariadb.jdbc.MariaDbDataSource`               | `org.mariadb.jdbc.MariaDbDataSource`                 |
+| MySQL      | `com.mysql.cj.jdbc.MysqlDataSource`                | `com.mysql.cj.jdbc.MysqlXADataSource`                |
+| MS SQL     | `com.microsoft.sqlserver.jdbc.SQLServerDataSource` | `com.microsoft.sqlserver.jdbc.SQLServerXADataSource` |
+| Oracle     | `oracle.jdbc.pool.OracleDataSource`                | `oracle.jdbc.xa.client.OracleXADataSource`           |
+| H2         | `org.h2.jdbcx.JdbcDataSource`                      | `org.h2.jdbcx.JdbcDataSource`                        |
 
 XA DataSources require a transaction manager (e.g., Narayana) to coordinate XA transactions across multiple systems (databases, queues).
 
 ### Driver Classes (Discouraged)
 
-| Brand | Driver Class |
-|-------|-------------|
-| PostgreSQL | `org.postgresql.Driver` |
-| MariaDB | `org.mariadb.jdbc.Driver` |
-| MySQL | `com.mysql.cj.jdbc.Driver` |
-| MS SQL | `com.microsoft.sqlserver.jdbc.SQLServerDriver` |
-| Oracle | `oracle.jdbc.driver.OracleDriver` |
-| H2 | `org.h2.Driver` |
+| Brand      | Driver Class                                   |
+|------------|------------------------------------------------|
+| PostgreSQL | `org.postgresql.Driver`                        |
+| MariaDB    | `org.mariadb.jdbc.Driver`                      |
+| MySQL      | `com.mysql.cj.jdbc.Driver`                     |
+| MS SQL     | `com.microsoft.sqlserver.jdbc.SQLServerDriver` |
+| Oracle     | `oracle.jdbc.driver.OracleDriver`              |
+| H2         | `org.h2.Driver`                                |
 
 ### URL Formats
 
-| Brand | URL Template |
-|-------|-------------|
-| PostgreSQL | `jdbc:postgresql://<host>:5432/<database>` |
-| MariaDB | `jdbc:mariadb://<host>:3306/<database>` |
-| MySQL | `jdbc:mysql://<host>:3306/<database>` |
-| MS SQL | `jdbc:sqlserver://<host>:1433;database=<database>` |
-| Oracle | `jdbc:oracle:thin:@<host>:1521:<database>` |
-| H2 (in-memory) | `jdbc:h2:mem:<database>` |
-| H2 (file) | `jdbc:h2:<directory>/<database>` |
+| Brand          | URL Template                                       |
+|----------------|----------------------------------------------------|
+| PostgreSQL     | `jdbc:postgresql://<host>:5432/<database>`         |
+| MariaDB        | `jdbc:mariadb://<host>:3306/<database>`            |
+| MySQL          | `jdbc:mysql://<host>:3306/<database>`              |
+| MS SQL         | `jdbc:sqlserver://<host>:1433;database=<database>` |
+| Oracle         | `jdbc:oracle:thin:@<host>:1521:<database>`         |
+| H2 (in-memory) | `jdbc:h2:mem:<database>`                           |
+| H2 (file)      | `jdbc:h2:<directory>/<database>`                   |
 
 Port numbers shown are defaults and may be omitted. A non-default port requires the database to be configured to listen on that port.
 
 ### Driver Downloads
 
-| Brand | Download                                                                                                                     |
-|-------|------------------------------------------------------------------------------------------------------------------------------|
+| Brand      | Download                                                                                                                     |
+|------------|------------------------------------------------------------------------------------------------------------------------------|
 | PostgreSQL | [Maven Repository](https://mvnrepository.com/artifact/org.postgresql/postgresql)                                             |
-| MariaDB | [Maven Repository](https://mvnrepository.com/artifact/org.mariadb.jdbc/mariadb-java-client)                                  |
-| MySQL | [Maven Repository](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j)                                           |
-| MS SQL | [Maven Repository](https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc) (JRE 11 versions work with JRE 21) |
-| Oracle | [Maven Repository](https://mvnrepository.com/artifact/com.oracle.database.jdbc/ojdbc11)                                      |
-| H2 | [Maven Repository](https://mvnrepository.com/artifact/com.h2database/h2)                                                     |
+| MariaDB    | [Maven Repository](https://mvnrepository.com/artifact/org.mariadb.jdbc/mariadb-java-client)                                  |
+| MySQL      | [Maven Repository](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j)                                           |
+| MS SQL     | [Maven Repository](https://mvnrepository.com/artifact/com.microsoft.sqlserver/mssql-jdbc) (JRE 11 versions work with JRE 21) |
+| Oracle     | [Maven Repository](https://mvnrepository.com/artifact/com.oracle.database.jdbc/ojdbc11)                                      |
+| H2         | [Maven Repository](https://mvnrepository.com/artifact/com.h2database/h2)                                                     |
 
 ## Vendor-Specific Notes
 

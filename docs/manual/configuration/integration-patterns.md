@@ -1,44 +1,50 @@
 ---
-sidebar_position: 8
+sidebar_position: 9
 ---
 
 # Integration Patterns and Data Integrity
 
-The Frank!Framework connects applications from different vendors, transforming requests and responses between otherwise incompatible systems. This document covers patterns and features for protecting data integrity during integration.
+The Frank!Framework connects applications from different vendors, transforming requests and responses between otherwise incompatible systems. This document
+covers patterns and features for protecting data integrity during integration.
 
 For details on the pipes and senders used in these examples, see the [FF! Reference](https://reference.frankframework.org/#/components).
 
 ## Request/Reply
 
-System A sends a request to system B. System B processes the request immediately and returns a response indicating success or failure. The sender waits for the response before proceeding.
+System A sends a request to system B. System B processes the request immediately and returns a response indicating success or failure. The sender waits for the
+response before proceeding.
 
 ## Fire and Forget
 
-System A sends a request to system B without waiting for processing to complete. B may return an acknowledgment, but this does not indicate whether the request was successfully processed. This pattern applies when:
+System A sends a request to system B without waiting for processing to complete. B may return an acknowledgment, but this does not indicate whether the request
+was successfully processed. This pattern applies when:
 
 - System A must produce quick feedback to an upstream system or user.
 - System B requires a long time to process the request.
 
 Eventually, a separate notification may inform A about success or failure of the original request.
 
-Messages in Fire and Forget are typically placed on a queue. The sender receives a positive response when the message is enqueued. The recipient reads from the queue and processes the message. If processing fails, reading from the queue can be rolled back using XA transactions so the message can be retried.
+Messages in Fire and Forget are typically placed on a queue. The sender receives a positive response when the message is enqueued. The recipient reads from the
+queue and processes the message. If processing fails, reading from the queue can be rolled back using XA transactions so the message can be retried.
 
 ## Database Transactions
 
-Transactions ensure data manipulations are either completed correctly or not performed at all. Transactions are configured on a `<Receiver>` or `<Pipeline>` using the `transactionAttribute` attribute.
+Transactions ensure data manipulations are either completed correctly or not performed at all. Transactions are configured on a `<Receiver>` or `<Pipeline>`
+using the `transactionAttribute` attribute.
 
 ### transactionAttribute Values
 
-| Value | Behavior |
-|-------|----------|
-| `Required` | Joins an existing transaction or creates a new one if none exists. |
-| `RequiresNew` | Always creates a new transaction, suspending any existing one. |
-| `Mandatory` | Requires an existing transaction; throws an error if none exists. |
-| `NotSupported` | Executes without a transaction, suspending any existing one. |
-| `Supports` | Joins an existing transaction if one exists; otherwise executes without one. This is the default. |
-| `Never` | Executes without a transaction; throws an error if one exists. |
+| Value          | Behavior                                                                                          |
+|----------------|---------------------------------------------------------------------------------------------------|
+| `Required`     | Joins an existing transaction or creates a new one if none exists.                                |
+| `RequiresNew`  | Always creates a new transaction, suspending any existing one.                                    |
+| `Mandatory`    | Requires an existing transaction; throws an error if none exists.                                 |
+| `NotSupported` | Executes without a transaction, suspending any existing one.                                      |
+| `Supports`     | Joins an existing transaction if one exists; otherwise executes without one. This is the default. |
+| `Never`        | Executes without a transaction; throws an error if one exists.                                    |
 
-When `transactionAttribute="Required"` is set on a receiver, all data manipulations by the receiver and its pipeline occur within the same transaction. Sub-adapters participate in or create transactions based on their own `transactionAttribute` setting.
+When `transactionAttribute="Required"` is set on a receiver, all data manipulations by the receiver and its pipeline occur within the same transaction.
+Sub-adapters participate in or create transactions based on their own `transactionAttribute` setting.
 
 ### Example: Transaction with Sub-Adapters
 
@@ -91,7 +97,8 @@ Duplicate detection ensures an incoming message is processed only once, even if 
 
 ### Message ID
 
-The upstream system provides a unique message ID with each request. The receiver maintains a message log of all received IDs. Duplicate message IDs cause the request to be discarded (HTTP 304 Not Modified for API listeners).
+The upstream system provides a unique message ID with each request. The receiver maintains a message log of all received IDs. Duplicate message IDs cause the
+request to be discarded (HTTP 304 Not Modified for API listeners).
 
 ```xml
 <Adapter name="writeDb">
@@ -109,7 +116,8 @@ The message ID is expected in HTTP header `Message-Id` by default. This is confi
 
 ### Correlation ID
 
-For correlation-based duplicate detection, set `checkForDuplicatesMethod="CORRELATIONID"` on the receiver. The correlation ID is extracted from the message body using an XPath expression:
+For correlation-based duplicate detection, set `checkForDuplicatesMethod="CORRELATIONID"` on the receiver. The correlation ID is extracted from the message body
+using an XPath expression:
 
 ```xml
 <Receiver checkForDuplicates="true" checkForDuplicatesMethod="CORRELATIONID"
@@ -139,21 +147,23 @@ The correlation ID can also be extracted from a HTTP header using the `correlati
 
 `<JdbcMessageLog>` stores incoming messages in the `IBISSTORE` database table for duplicate detection and audit logging.
 
-| Attribute | Description |
-|-----------|-------------|
-| `checkForDuplicates` | Set to `true` on the receiver to enable duplicate detection. |
-| `checkForDuplicatesMethod` | `MESSAGEID` (default) or `CORRELATIONID`. Determines which ID is checked for duplicates. |
-| `slotId` | Distinguishes records belonging to different message logs within the shared `IBISSTORE` table. |
+| Attribute                  | Description                                                                                    |
+|----------------------------|------------------------------------------------------------------------------------------------|
+| `checkForDuplicates`       | Set to `true` on the receiver to enable duplicate detection.                                   |
+| `checkForDuplicatesMethod` | `MESSAGEID` (default) or `CORRELATIONID`. Determines which ID is checked for duplicates.       |
+| `slotId`                   | Distinguishes records belonging to different message logs within the shared `IBISSTORE` table. |
 
 Requirements:
 
-- Property `jdbc.migrator.active=true` must be set as an environment or application property (not within a configuration) for the `IBISSTORE` table to be created.
+- Property `jdbc.migrator.active=true` must be set as an environment or application property (not within a configuration) for the `IBISSTORE` table to be
+  created.
 - The table is created in the database referenced by `jdbc.datasource.default`.
 - The database-backed message log works correctly across multiple application instances since state is shared via the database.
 
 ## MessageStoreSender / MessageStoreListener
 
-The `<MessageStoreSender>` / `<MessageStoreListener>` pair uses database table `IBISSTORE` as a queue, eliminating the need for a separate message queue and XA transactions.
+The `<MessageStoreSender>` / `<MessageStoreListener>` pair uses database table `IBISSTORE` as a queue, eliminating the need for a separate message queue and XA
+transactions.
 
 ```xml
 <Adapter name="writeDbAsync">
@@ -177,21 +187,23 @@ The `<MessageStoreSender>` / `<MessageStoreListener>` pair uses database table `
 </Adapter>
 ```
 
-When a `<MessageStoreSender>` / `<MessageStoreListener>` pair is used, the Frank!Framework automatically adds an error store to the Frank!Console. An explicit `<JdbcErrorStorage>` is not required.
+When a `<MessageStoreSender>` / `<MessageStoreListener>` pair is used, the Frank!Framework automatically adds an error store to the Frank!Console. An explicit
+`<JdbcErrorStorage>` is not required.
 
-The `statusValueInProcess="I"` attribute updates the `TYPE` field in `IBISSTORE` when processing begins (outside the transaction), preventing parallel instances from reading the same message.
+The `statusValueInProcess="I"` attribute updates the `TYPE` field in `IBISSTORE` when processing begins (outside the transaction), preventing parallel instances
+from reading the same message.
 
 ## IBISSTORE Table TYPE Field
 
 The `TYPE` field in the `IBISSTORE` table indicates the state and purpose of each record:
 
-| Value | Meaning |
-|-------|---------|
-| `L` | Message is in a message log. |
-| `M` | Message is waiting to be read by a `<MessageStoreListener>`. |
-| `I` | Message is in process (only when `statusValueInProcess="I"` is set). |
-| `A` | Message has been processed successfully. |
-| `E` | Message is in error store (processing failed). |
+| Value | Meaning                                                              |
+|-------|----------------------------------------------------------------------|
+| `L`   | Message is in a message log.                                         |
+| `M`   | Message is waiting to be read by a `<MessageStoreListener>`.         |
+| `I`   | Message is in process (only when `statusValueInProcess="I"` is set). |
+| `A`   | Message has been processed successfully.                             |
+| `E`   | Message is in error store (processing failed).                       |
 
 A `<JdbcMessageLog>` and a `<JdbcErrorStorage>` can share the same `slotId` value because they use different `TYPE` values.
 
@@ -210,13 +222,16 @@ A `<JdbcMessageLog>` and a `<JdbcErrorStorage>` can share the same `slotId` valu
 
 ### maxRetries
 
-The `maxRetries` attribute on the receiver controls how many times processing is retried before the message is moved to the error store. After all retries are exhausted, the transaction is committed (permanently dequeueing the message) and the message is stored in the error store.
+The `maxRetries` attribute on the receiver controls how many times processing is retried before the message is moved to the error store. After all retries are
+exhausted, the transaction is committed (permanently dequeueing the message) and the message is stored in the error store.
 
-When a message is resent from the Frank!Console, it enters the pipeline directly (bypassing the receiver), but the transaction attribute of the receiver is still inherited by the pipeline.
+When a message is resent from the Frank!Console, it enters the pipeline directly (bypassing the receiver), but the transaction attribute of the receiver is
+still inherited by the pipeline.
 
 ## XA Transactions and Two-Phase Commit
 
-XA transactions span multiple data-processing systems (e.g., a queue and a database). They are implemented using the two-phase commit protocol, which requires a transaction coordinator.
+XA transactions span multiple data-processing systems (e.g., a queue and a database). They are implemented using the two-phase commit protocol, which requires a
+transaction coordinator.
 
 Enable XA transactions by setting:
 
@@ -229,7 +244,8 @@ The `transactionAttribute` works the same for XA transactions as for single-reso
 - Enqueueing happens in one transaction: the message is either placed in the message log **and** enqueued, or nothing is done.
 - Dequeueing happens in another transaction that also spans database writes: the message is either dequeued **and** processed, or not dequeued at all.
 
-Use `transactionAttribute="Required"` (not `RequiresNew`) for the default case. A `<JmsListener>` or `<MessageStoreListener>` receiver does not have an existing transaction, so `Required` creates a new one. Reserve `RequiresNew` for cases where an existing transaction is present but a new separate transaction is needed.
+Use `transactionAttribute="Required"` (not `RequiresNew`) for the default case. A `<JmsListener>` or `<MessageStoreListener>` receiver does not have an existing
+transaction, so `Required` creates a new one. Reserve `RequiresNew` for cases where an existing transaction is present but a new separate transaction is needed.
 
 ## JMS Configuration
 
@@ -251,15 +267,16 @@ Use `transactionAttribute="Required"` (not `RequiresNew`) for the default case. 
     queueConnectionFactoryName="jms/qcf-artemis" />
 ```
 
-| Attribute | Description |
-|-----------|-------------|
-| `queueConnectionFactoryName` | JNDI reference to the queue connection factory (e.g., `jms/qcf-artemis`). Must match a resource defined in `resources.yml`. |
-| `destinationName` | Name of the queue. Can be chosen freely when `jms.createDestination=true`. In production, set this to `false` to restrict to administrator-configured queues. |
-| `messageClass` | Message type (e.g., `TEXT`). |
+| Attribute                    | Description                                                                                                                                                   |
+|------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `queueConnectionFactoryName` | JNDI reference to the queue connection factory (e.g., `jms/qcf-artemis`). Must match a resource defined in `resources.yml`.                                   |
+| `destinationName`            | Name of the queue. Can be chosen freely when `jms.createDestination=true`. In production, set this to `false` to restrict to administrator-configured queues. |
+| `messageClass`               | Message type (e.g., `TEXT`).                                                                                                                                  |
 
 ## Narayana Transaction Manager Configuration
 
-Narayana is the open-source two-phase commit transaction coordinator used by the Frank!Framework. It was developed for WildFly/JBoss EAP and is backed by Red Hat.
+Narayana is the open-source two-phase commit transaction coordinator used by the Frank!Framework. It was developed for WildFly/JBoss EAP and is backed by Red
+Hat.
 
 ### General Properties
 
@@ -284,8 +301,10 @@ transactionmanager.narayana.stuckTimerTime=30000
 
 Narayana supports multiple storage backends for transaction information:
 
-- **ShadowNoFileLockStore** (default): File-based storage using user-level locking with shadow/committed file pairs. Requires a local filesystem with low latency (not a network mount).
-- **JDBCStore**: Stores transaction state in a database as BLOBs. Preferred for cloud deployments where filesystem mounts may introduce latency across cluster nodes.
+- **ShadowNoFileLockStore** (default): File-based storage using user-level locking with shadow/committed file pairs. Requires a local filesystem with low
+  latency (not a network mount).
+- **JDBCStore**: Stores transaction state in a database as BLOBs. Preferred for cloud deployments where filesystem mounts may introduce latency across cluster
+  nodes.
 
 ### Object Store Properties
 
@@ -314,7 +333,8 @@ Reference: [Narayana documentation](https://www.narayana.io/docs/project/index.h
 
 ## Console Warnings Suppression
 
-The Frank!Framework produces console warnings when it suspects error stores or message logs are missing. These warnings may be false positives, for example when sub-adapters are only called from a parent adapter that already has an error store.
+The Frank!Framework produces console warnings when it suspects error stores or message logs are missing. These warnings may be false positives, for example when
+sub-adapters are only called from a parent adapter that already has an error store.
 
 To suppress specific warnings, search the log file for the warning text. The log entry includes the property name to set. Example suppression properties:
 
