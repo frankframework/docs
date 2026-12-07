@@ -19,3 +19,7 @@ pnpm start
 ```
 This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
 
+
+## License
+
+The Frank!Framework documentation is licensed under the [Apache License, Version 2.0](LICENSE).
