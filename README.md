@@ -10,7 +10,7 @@ This website is built using [Docusaurus](https://docusaurus.io/), a modern stati
 
 Install dependencies:
 ```bash
-pnpm
+pnpm install
 ```
 
 Start the development server:
