@@ -2,10 +2,10 @@
 
 ## Overview
 
-The Frank!Framework uses Log4j2 for logging. To customize logging, set the environment property:
+The Frank!Framework uses Log4j2 for logging. To customize logging, set the Java system property:
 
 ```properties
-log4j.configurationFile=log4j4ibis.xml,my-log4j2.xml
+-Dlog4j.configurationFile=log4j4ibis.xml,my-log4j2.xml
 ```
 
 `log4j4ibis.xml` is the framework's default configuration. Additional files are loaded from the classpath or via absolute path (`file:///path/to/file`).
